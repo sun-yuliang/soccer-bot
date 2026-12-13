@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# The release and the referee have different byte-exact line endings.
+player.cpp -text linguist-generated=true
+kit/soccer.hpp -text whitespace=cr-at-eol
+kit/** linguist-vendored=true
+src/*.inc linguist-language=C++
+replays/*.txt -text linguist-generated=true
+*.png binary
+*.npz binary

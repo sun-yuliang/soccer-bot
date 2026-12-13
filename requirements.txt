@@ -1,0 +1,2 @@
+# Only needed to rebuild the v61 submission and run the example training environment.
+numpy>=2.0,<3

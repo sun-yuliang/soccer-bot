@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sun Soccer v61 算法图解</title>
+<meta name="description" content="逐步回看 6 段足球 2v2 正式排位，了解 sun soccer v61 如何传球、反抢和压哨扳平。">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><nav aria-label="章节"><a href="#film" class="brand"><i></i>sun soccer <b>v61</b></a><div>
+<a href="#film">实战回放</a><a href="#read">球权</a><a href="#attack">进攻</a><a href="#guard">防守</a><a href="#clock">时间</a><a href="#models">模型</a><a href="#evidence">战绩</a><a href="../README.md">项目首页 ↗</a>
+</div><aside class="language" aria-label="中文 / English"><b>中文</b><span>·</span><a id="language" href="en.html" hreflang="en" lang="en">English</a></aside></nav></header>
+<main>
+<section id="film">
+<div class="kicker">sun soccer　/　2v2　·　算法图解　/　v61</div>
+<h1>先看下一脚，再决定这一脚</h1>
+<p class="lead">开球时，0 号把球踢向自家半场，自己却往前跑。11 步后，1 号接住反弹球，前方已经有人接应。v61 挑选传球路线时，会考虑球往哪走、谁先赶到，以及接球以后还有没有机会射门。</p>
+<div id="cases" class="tabs" role="group" aria-label="选择实战片段"></div>
+<div class="filmgrid">
+<figure class="frame">
+<div class="row score"><strong><span>我方</span><b id="score">2 ∶ 2</b><span id="opp" class="red">祸无限</span></strong><span id="step" class="mono"></span></div>
+<svg id="pitch" class="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -450 14200 8900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="本方从左向右进攻的逐步球场图">
+<defs>
+<pattern id="stripes" width="2400" height="8000" patternUnits="userSpaceOnUse"><rect width="2400" height="8000" fill="#103e3b"/><rect width="1200" height="8000" fill="#154641"/></pattern>
+<pattern id="net" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M0 0H120V120" fill="none" stroke="#92bbaf" stroke-width="16" opacity=".75"/></pattern>
+</defs>
+<g fill="url(#net)" stroke="#82b6ab" stroke-width="21"><rect x="-320" y="3000" width="320" height="2000"/><rect x="12000" y="3000" width="320" height="2000"/></g>
+<path d="M0 3000V1000L1000 0H11000L12000 1000V3000M12000 5000V7000L11000 8000H1000L0 7000V5000" fill="none" stroke="#78bda9" stroke-width="72"/>
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="url(#stripes)"/>
+<g fill="none" stroke="#8acabc" opacity=".42" stroke-width="24">
+<path d="M6000 0V8000M0 2130H1680V5870H0M12000 2130H10320V5870H12000"/>
+<circle cx="6000" cy="4000" r="1180"/><circle cx="6000" cy="4000" r="68" fill="#c8f5e3"/>
+<path d="M0 3000V5000M12000 3000V5000" stroke-width="44"/>
+</g>
+<g fill="#eaffef"><circle cx="0" cy="3000" r="72"/><circle cx="0" cy="5000" r="72"/><circle cx="12000" cy="3000" r="72"/><circle cx="12000" cy="5000" r="72"/></g>
+<g id="paths" fill="none" stroke-linejoin="round" stroke-linecap="round"></g>
+<g id="dots"></g><g id="goal"></g>
+</svg>
+<div class="legend"><span class="key blue">我方 →</span><span class="key red">对手</span><span class="key gold">球</span><span>实线已走　虚线后续</span></div>
+<div class="timebar"><span id="lo"></span><input type="range" id="scrub" aria-label="比赛步数"><span id="hi"></span></div>
+<div class="controls"><button type="button" class="primary" id="play">播放</button><button id="prev">上一步</button><button id="next">下一步</button>
+<select id="speed" aria-label="播放速度"><option value="2">2 步/秒</option><option value="5" selected>5 步/秒</option><option value="10">10 步/秒</option><option value="20">20 步/秒</option></select>
+<label><input id="trail" type="checkbox" checked>后续球路</label></div>
+</figure>
+<aside class="playtext">
+<div class="stamp" id="caseMeta"></div><h2 id="playTitle"></h2><p id="intro"></p>
+<div id="beats" role="group" aria-label="跳到关键步"></div>
+<div class="note"><h3 id="beatTitle"></h3><p id="beatInfo"></p></div>
+<div class="action"><div id="kick" class="gold"></div>
+<p class="muted">球员到球心的距离 · 亮框表示此刻能踢</p><div id="dist" class="stats"></div>
+<p id="trace"></p><div class="fine" id="record"></div></div>
+</aside>
+</div>
+<noscript>逐步回放需要开启 JavaScript。下方正文和示意图可以直接阅读。</noscript>
+<details><summary>怎样看回放和重算结果</summary>
+<p>选一个片段，点数字跳到关键步。拖动滑块，或用键盘左右方向键逐步看。空格播放与暂停。讲解对应最近经过的关键步，距离和出脚信息随画面更新。虚线只显示本次正式比赛中后来实际走过的球路，最多画到下一脚或进球。关闭它，就能先猜哪名球员会拿到球。</p>
+<p>画面使用官方回放中该步开始时的坐标，后手比赛左右翻转，始终向右进攻。每队各有 0 号和 1 号。门前框线和中圈只供定位。进球步保留结算前的位置，比分栏显示结算后的结果。球员间距按球心和人心计算，显示时四舍五入，判断能否踢球用未取整的距离和冷却值。</p>
+<p>回放记录动作，不记录程序内部选择。这里的分支来自本地固定计算量重算。重算每步都读实战状态，核对本方两人的完整指令，任何差异都会标记。即使指令相同，也只能说明本地程序复现了动作。每段讲解下方都能打开整场回放文本。下载仓库后，用浏览器打开 <code>kit/viewer.html</code>，把 <code>replays/</code> 下的对应文件拖进去，就能从开场看到终场。</p>
+</details>
+</section>
+<section id="read">
+<div class="kicker">01　/　读懂局面</div>
+<h2>一份程序怎样让两个人配合</h2>
+<p class="lead">裁判为每名球员启动一个独立进程。两人都能看见全场，都会算出整队的动作，最后按自己的编号取走其中一份。这样，传球的人知道队友打算怎样跑。</p>
+<div class="gate">
+<figure class="diagram">
+<svg class="illustration" viewBox="0 0 430 232" role="img" aria-label="两名球员各自读入观察，把我方队员排成相同顺序，各算全队，再输出自己的动作">
+<g fill="#18344a" stroke="#36617a"><rect x="6" y="9" width="194" height="46" rx="9"/><rect x="230" y="9" width="194" height="46" rx="9"/></g>
+<g stroke="#73b9c8" stroke-width="2" fill="none"><path d="M103 55V85m-6-7 6 7 6-7M327 55V85m-6-7 6 7 6-7M103 149V178m-6-7 6 7 6-7M327 149V178m-6-7 6 7 6-7"/></g>
+<g fill="#153934" stroke="#397564"><rect x="6" y="87" width="194" height="62" rx="9"/><rect x="230" y="87" width="194" height="62" rx="9"/></g>
+<g fill="#18344a" stroke="#36617a"><rect x="6" y="180" width="194" height="43" rx="9"/><rect x="230" y="180" width="194" height="43" rx="9"/></g>
+<g text-anchor="middle"><text x="103" y="38">0 号看见自己、队友</text><text x="327" y="38">1 号看见自己、队友</text>
+<text x="103" y="114">按 0、1 号重排</text><text x="327" y="114">按 0、1 号重排</text><text x="103" y="136">推算两人动作</text><text x="327" y="136">推算两人动作</text>
+<text x="103" y="207">只输出 0 号动作</text><text x="327" y="207">只输出 1 号动作</text></g>
+</svg>
+<figcaption>右队的横坐标和横向速度由裁判翻转，两边看到的进攻方向都朝右。程序把队友消息填为 0。两个进程分别计时，偶尔可能在不同位置结束搜索。</figcaption>
+</figure>
+<ol>
+<li><strong>读位置，也读惯性</strong><p>从球和 4 名球员的位置、速度、冷却时间开始。用上一帧推算最近的加速方向。识别重新开球后，清掉上一轮没踢完的计划。</p></li>
+<li><strong>谁现在就能出脚</strong><p>球心和球员中心相距不超过 500，且冷却为 0，就有资格踢。双方都能踢时先处理争球。只有我方能踢时，再选控球、传球或射门。</p></li>
+<li><strong>球还在路上吗</strong><p>双方都够不到球时，先看接应有没有危险，再检查球和接球人的位置是否与计划一致。已经偏离，就不能照着旧路线盲跑。</p></li>
+<li><strong>没有可执行的接球计划</strong><p>先看能否抢下自由球、封堵或救险，再按球的位置、时间和对方跑位安排防守。能追的人去追，另一个人补位。</p></li>
+</ol></div>
+<p class="fine caption">一场比赛有 1,200 步。每步输出两维加速度、两维踢球向量和一个消息值。球场长 12000、宽 8000，球员半径为 300，球半径为 150。单人加速度上限为 40，踢球速度上限为 800。球员移动后速度保留约 90%，球保留约 97%，均向零取整。球员起跑和刹车都需要时间。<a href="../kit/RULES.md">规则</a> · <a href="../src/main.inc">输入输出</a> · <a href="../src/decision.inc">决策顺序</a></p>
+</section>
+<section id="attack">
+<div class="kicker">02　/　进攻</div>
+<h2>先找落点，再决定踢多大力</h2>
+<p class="lead">球跑得比人快。把球直接送到队友脚下，他往往已经离开了。程序先设想接球人几步后会在哪里，再倒推这一脚的方向和速度。</p>
+<div class="grid2">
+<figure class="diagram">
+<h3>一脚向后的开球，换来一次交叉跑位</h3>
+<svg class="illustration" viewBox="-210 -360 12420 8720" role="img" aria-label="正式比赛第 167 至 178 步的俯视图。球借上沿反弹，1 号从左边接应，0 号向前跑">
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="#103e3b" stroke="#478579" stroke-width="48"/>
+<g fill="none" stroke="#72a998" stroke-width="32" opacity=".65"><path d="M6000 0V8000"/><circle cx="6000" cy="4000" r="1150"/></g>
+<path d="M6000 4115L5807 3339 5620 2587 5439 1858 5264 1151 5095 466 4932 150 4774 665 4621 1164 4473 1648 4330 2117 4212 2561" fill="none" stroke="#ffdf86" stroke-width="82"/>
+<path d="M2000 3428L3814 2772M5500 4115L6281 4994" fill="none" stroke="#74c7ff" stroke-width="75" stroke-dasharray="125 112"/>
+<g fill="#74c7ff"><circle cx="2000" cy="3428" r="280" opacity=".4"/><circle cx="3814" cy="2772" r="315"/><circle cx="5500" cy="4115" r="280" opacity=".4"/><circle cx="6281" cy="4994" r="315"/></g>
+<g fill="#ffdf86"><circle cx="6000" cy="4115" r="148"/><circle cx="4932" cy="150" r="148"/><circle cx="4212" cy="2561" r="148"/></g>
+<g fill="#ff967e"><circle cx="6521" cy="3370" r="300"/><circle cx="8421" cy="4380" r="300"/></g>
+<g style="text-anchor:middle"><text x="3814" y="2900" style="font:bold 420px Consolas;fill:#0b2331">1</text><text x="6281" y="5120" style="font:bold 420px Consolas;fill:#0b2331">0</text></g>
+<text x="5700" y="960" style="font-size:425px;fill:#ffdf86">第 173 步反弹</text><text x="620" y="1990" style="font-size:420px">1 号接球</text><text x="6250" y="6090" style="font-size:420px">0 号前插</text><text x="600" y="7040" style="font-size:370px;fill:#acd1c8">实战 · 第 167 至 178 步</text>
+</svg>
+<figcaption>黄色为实际球路。蓝色虚线连接两名球员的起点和终点，红点是接球时的对手位置。开球搜索会尝试上、下两侧，在第 10 至 14 步之间找能接住的反弹球。</figcaption>
+</figure>
+<article><h3>射门先过三道检查</h3>
+<p><b class="gold">能到吗？</b>　球门在横坐标 12000 的门线上，开口从纵坐标 3000 延伸到 5000。程序用预先算好的减速表，筛掉力气不够或赶不上终场的球，再搜索整数踢球向量。常规直射最多看 18 步。</p>
+<p><b class="gold">会被挡吗？</b>　沿球路逐步比较对手的惯性位置、可能的加速范围和预测跑位，还会考虑双方身体碰撞、自己人挡球，以及借墙反弹的角度。每一步都算一次球和对手可及范围之间还差多远。最小的差距叫安全余量，负值表示有被挡的风险。</p>
+<p><b class="gold">现在值得打吗？</b>　近在门前的机会和足够安全的空门会优先处理。其余机会还要看分差、剩余步数和传球质量。射门在路上时，某些局面会让队友暂缓移动，避免碰坏球路。</p>
+<a class="sectionLink" href="#film-0">回看这脚开球 ↗</a></article>
+</div>
+<div class="tiles">
+<div><strong>①</strong><b>生成路线</b>给自己、给队友、借墙</div>
+<div><strong>②</strong><b>排除不可能的球</b>速度、触球、冷却、碰撞</div>
+<div><strong>③</strong><b>留下不同落点</b>按接球人和区域分组</div>
+<div><strong>④</strong><b>再看接球之后</b>后续射门、风险和时间</div>
+</div>
+<div class="grid2">
+<article><h3>为什么保留不同的落点</h3>
+<p>假如最初打分最高的 20 脚都去同一角落，对手只要封住那一块，20 脚就一起失效。程序按两名接球人、8 列和 9 行划分候选位置。每个位置留下一条较好的路线，最多得到 144 条。实际数量取决于局面。</p>
+<p>常规传球通常最多看 14 步。出脚后冷却为 5，接下来 5 步都不能再踢，到第 6 步自己才有机会再次出脚。队友有独立的冷却时间，短传可以更快接力。</p>
+<a class="sectionLink" href="#film-1">看自传怎样提前一步接到 ↗</a></article>
+<article><h3>再算一脚值不值得</h3>
+<p>深入比较时，程序从较好的候选里选出少数路线，模拟最多 3 种防守反应。需要精算时通常最多细看 20 条，终场还能扩到 32 条。时间不足就用已有结果。</p>
+<p>每条路线先有基础分，再加上后续表现的平均值和最差值，最后由估值网络修正。接到球却被逼进死角，通常比接球后还能直射的路线吃亏。</p>
+<details><summary>看实际评分方式</summary><p>基础分加 0.74 倍的平均后续得分，再加 0.26 倍的最差后续得分乘风险系数。默认风险系数为 1.5106。普通进攻搜索可加 <code>valuation</code> 的修正，剩余不超过 40 步时还可加 <code>endNet</code> 的修正。控球模式有自己的筛选条件。</p></details></article>
+</div>
+<div class="callout"><b>空门也有例外。</b>　常规情况下，空门优先检查要求球的横坐标至少为 3850、两名对手到门线段的距离都至少为 2160、最多 12 步能进球，且预计拦截余量达到 178。落后时部分条件会放宽。其他射门分支仍会检查更远的机会。<a href="#film-5">看一次没有选择射门的回合</a></div>
+<p class="fine caption"><a href="../src/shooting.inc">射门搜索</a> · <a href="../src/passing.inc">传球候选与默认参数</a> · <a href="../src/lookahead.inc">接球后推演</a> · <a href="../src/possession.inc">接应与避碰</a> · <a href="../src/scramble.inc">困局脱身</a> · <a href="../src/attack.inc">出脚顺序</a></p>
+</section>
+<section id="guard">
+<div class="kicker">03　/　防守</div>
+<h2>抢球的人和守门的人随局面变化</h2>
+<p class="lead">0 号在开球点，1 号在后场。这只是起点。球在路上时，程序会估算双方谁先够到球。门前险情、边墙夹球和普通传递，会触发不同的处理。</p>
+<div class="duel">
+<figure class="diagram"><h3>成功的一次补位</h3>
+<svg class="illustration" viewBox="-310 -130 12620 8600" role="img" aria-label="第 155 步我方 0 号压迫边墙，1 号在后方。对手斜传后 1 号接到球并远射">
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="#103e3b" stroke="#478579" stroke-width="48"/>
+<path d="M6000 0V8000M0 3000V5000M12000 3000V5000" stroke="#7eb9a8" opacity=".5" stroke-width="50"/>
+<path d="M6872 7850L2426 5163" stroke="#ff967e" stroke-width="76" fill="none" stroke-dasharray="160 80"/>
+<path d="M2426 5163L11980 4160" stroke="#ffdf86" stroke-width="76" stroke-dasharray="160 80" fill="none"/>
+<path d="M1527 4846L2001 5012" stroke="#74c7ff" stroke-width="74"/>
+<g fill="#ff967e"><circle cx="6251" cy="7700" r="300"/><circle cx="7293" cy="7700" r="300"/></g>
+<g fill="#74c7ff"><circle cx="6774" cy="7431" r="300"/><circle cx="1527" cy="4846" r="300"/></g>
+<circle cx="2426" cy="5163" r="160" fill="#ffdf86"/><circle cx="6872" cy="7850" r="150" fill="#ffdf86"/>
+<text x="850" y="4020" style="font-size:442px">1 号留守</text><text x="7400" y="6960" style="font-size:442px">0 号逼近</text>
+<text x="5050" y="3800" style="font-size:438px;fill:#ffdf86">第 162 步远射 →</text>
+<text x="850" y="6760" style="font-size:411px;fill:#ffbcac">对手斜传 ↖</text>
+<text x="800" y="1150" style="font-size:372px;fill:#acd1c8">实战示意 · 第 155 步站位</text>
+</svg><figcaption>虚线连接几次出脚和球门的大致位置。0 号吸引争抢，1 号仍在后面。对手把球送回场内时，1 号能迎球直接反击。</figcaption>
+<a class="sectionLink" href="#film-2-155">看 1 号如何从后场射门 ↗</a></figure>
+<article><h3>失败的一次预判</h3>
+<p>对 Sparxie 的第 316 步，我方 1 号选择自传。对方两人发生碰撞，改变了其中一人的速度。到了预定接球的第 326 步，双方冷却都为零，但只有对手能踢。</p>
+<div class="bars" aria-label="到球心距离对比，白线表示 500 的可踢界限">
+<label>我方 1 号 <b class="blue">约 518</b></label><div><i style="width:86.33%"></i></div>
+<label>对方 0 号 <b class="red">约 450</b></label><div><i style="width:75%;background:var(--red)"></i></div>
+<span class="fine">白线为可踢界限 500，越短越接近球。</span></div>
+<p>v61 会检查部分碰撞后的截球路线，但漏算了这一种。只看接球点附近的距离，很容易低估出脚当步那次碰撞的影响。</p>
+<a class="sectionLink" href="#film-4-326">跳到这次被断 ↗</a></article>
+</div>
+<div class="grid3">
+<article><h3>对方正常传递</h3><p>先检查球是否会直接进门。普通防守会预测下一次接球，结合对手近期动作，为两名队员分配逼抢或封堵方向。若发现可以抢先截球，还能改成直接迎球。</p></article>
+<article><h3>两人把球夹在墙边</h3><p>先辨别沿墙移动的方向和出球口，再选谁靠近、谁护住近门柱。专门的边墙策略、贴身解围网络和打破僵局的规则各有触发条件。</p></article>
+<article><h3>双方同一步能踢</h3><p>裁判会把各自限长后的出脚向量相加，再限制总速度。两脚相反可能相互抵消。程序在边线争抢中会比较几种双方反应，在自家端线还有单独的处理。</p></article>
+</div>
+<p class="fine caption">临近终场时，守门人还会检查下一次接球后的直射和反弹路线。紧急救球可以覆盖先前的防守动作。<a href="../src/defense.inc">防守与接球修正</a> · <a href="../src/pressure.inc">协同压迫</a> · <a href="../src/curtain.inc">贴墙配合</a> · <a href="../src/contest.inc">同时争球</a> · <a href="../src/coverage.inc">封门与拦截</a></p>
+</section>
+
+<section id="clock">
+<div class="kicker">04　/　比赛时钟</div>
+<h2>同一脚球，换个比分就不一样</h2>
+<p class="lead">进球以后由失球方开球。早早射进能领先，也给了对手一次完整的进攻。能安全控制球时，程序会结合本场已经见过的进攻长度，估计还要为自己留几步。</p>
+<div class="clockBox" style="margin-top:24px">
+<div><div class="stamp">试一试　/　刚轮到我方开球</div>
+<div id="scores" class="tabs" role="group" aria-label="选择当前比分差"><button data-diff="-1" aria-pressed="true">落后 1 球</button><button data-diff="0" aria-pressed="false">平局</button><button data-diff="1" aria-pressed="false">领先 1 球</button></div>
+<label for="remaining">还剩 <output id="seconds" for="remaining">31</output> 步</label>
+<input type="range" id="remaining" min="1" max="600" value="31">
+<div class="row" style="justify-content:space-between"><span class="fine">1 步</span><span class="fine">600 步</span></div>
+<div class="tabs" style="margin:5px 0"><button data-left="12">12 步</button><button data-left="31">31 步</button><button data-left="120">120 步</button><button data-left="500">500 步</button></div></div>
+<div><h3 id="timeTitle">考虑短开球</h3><ul id="gates" aria-live="polite"></ul>
+<p class="fine">这里只按 v61 的默认参数展示几个条件。具体出脚还受站位、对手反应、球路和计算时间影响。<a href="#film-3">查看最后 31 步追平的实战 ↗</a></p></div></div>
+<div class="grid3">
+<article><h3>落后 1 球或打平</h3><p>开球时只剩 15 至 31 步，短开球网络可以比较 20 套方案。若接应以后已经没有射门时间，出脚判断会更愿意立刻打门。</p></article>
+<article><h3>领先</h3><p>还剩 42 步以内，常规射门搜索发现线路容易被截时，先试能安全保持球权的路线。最后 25 步内，特定后场局面还会优先大脚解围。</p></article>
+<article><h3>控球很久</h3><p>本方开球时至少还剩 238 步，持续掌握球权，打平或落后 1 球时，剩余 120 至 155 步间有一次重新转攻的机会。对方先获得出脚权就会关闭这个机会。</p></article>
+</div>
+<p class="fine caption">程序还要管好自己的计算时间。每个进程首步有 1,000 毫秒的 CPU 预算，其余每步 10 毫秒。射门、细看传球和接应修正分别检查耗时，约 3 至 4.5 毫秒时多个分支已经会停止加算。<a href="../src/clock.inc">控球时机</a> · <a href="../src/team.inc">接应后换计划</a> · <a href="../src/field.inc">计时方式</a></p>
+</section>
+<section id="models">
+<div class="kicker">05　/　模型分工</div>
+<h2>10 个小网络分别回答什么问题</h2>
+<p class="lead">可以把网络理解成从许多比赛局面里学出来的打分函数。程序先用规则决定现在该问什么，再交给对应的网络预测跑位或比较选项。有的步骤只需执行之前选好的路线。</p>
+<div class="tiles">
+<div><strong>01</strong><b>看对手</b>预测下一段跑位</div>
+<div><strong>02 – 04</strong><b>无球时移动</b>压迫、补位、边墙解围</div>
+<div><strong>05 – 06</strong><b>比较出球</b>普通局面和终场</div>
+<div><strong>07 – 10</strong><b>决定开局节奏</b>挑开球、接应后换计划</div>
+</div>
+<table aria-label="十个网络的作用和输入输出"><thead><tr><th>网络与代码位置</th><th>输入 → 输出</th><th>在场上怎样用</th></tr></thead>
+<tbody>
+<tr><td><a href="../src/prediction.inc">tracking</a></td><td>68 → 16</td><td>预测两名对手的下一步加速度，以及第 4、8、12 步相对惯性轨迹的位置变化。中间位置用相邻预测点估算。</td></tr>
+<tr class="divider"><td><a href="../src/pressure.inc">pressing</a></td><td>160 → 64</td><td>普通防守。分别为两人各给出 32 个移动分数，结合对手最近的动作和可能的接球点，再检查谁能直接截球。</td></tr>
+<tr><td><a href="../src/pressure.inc">countdown</a></td><td>176 → 64</td><td>时间紧张时的防守。加入剩余时间、分差和门前覆盖等信息。开球时剩余不超过 410 步或当前剩余不超过 55 步，是切换的常见条件，沿墙局面等有例外。</td></tr>
+<tr><td><a href="../src/wall.inc">splitter</a></td><td>48 → 34</td><td>贴墙对抗。把球场转成沿墙的局部坐标，每人比较 16 个方向和不加速这 17 种选择，再把方向转回场地坐标。</td></tr>
+<tr class="divider"><td><a href="../src/evaluation.inc">valuation</a></td><td>100 → 4</td><td>用候选球路和后续场面修正传球分数，计入进攻价值和丢球风险。</td></tr>
+<tr><td><a href="../src/lookahead.inc">endNet</a></td><td>208 → 8</td><td>终场传球。看接球后射门角度、遮挡、剩余步数等。程序取其中 5 项评估得分、被断、快速完成、最后机会和遭反击的风险。</td></tr>
+<tr class="divider"><td><a href="../src/kickoff.inc">kickValue</a></td><td>28 → 16</td><td>根据前几次开局里观察到的跑位，给 16 种快开方案评分。默认模式只从前 10 项里挑，选中后还要检查路线。</td></tr>
+<tr><td><a href="../src/attack.inc">sprintNet</a></td><td>48 → 40</td><td>超短时间开球。20 套方案各有两个输出。经过转换后，主指标加 0.19 倍辅助指标来排名，可能先跑一步再踢。</td></tr>
+<tr><td><a href="../src/team.inc">decisionNet</a></td><td>88 → 8</td><td>我方第一次接应时，比较 8 个节奏方案。开球时剩 38 至 590 步，平局或落后 1 球，才有机会用它。其他方案比默认分多出 0.042 才会切换。</td></tr>
+<tr><td><a href="../src/tempo.inc">tempoNet</a></td><td>88 → 8</td><td>如果前一个判断还没改计划，开球时剩 86 至 478 步，平局或落后 1 球时，还能对 8 个方案做一次选择。两次判断都要求开球后还不到 19 步。</td></tr>
+</tbody></table>
+<p class="fine" style="margin-top:12px">输入和输出是数字的个数。比如 64 个输出可以分成两组，每组 32 个移动分数，并不意味着程序要把未来 64 步全部算完。</p>
+<div class="grid2">
+<article><h3>这些判断怎么学来的</h3>
+<p>跑位预测从已观察到的移动学习。防守训练让两人一起对付不同进攻套路，用比赛结果反过来改进选择，这叫强化学习。训练终场防守时，抢到球以后还会抽样再踢一段，检查是否马上又丢球。</p>
+<p>出球训练让同一个局面分成不同后续，比较传给谁、换什么节奏更好。v61 使用的终场模型从 210,746 个各有 5 种后续的局面中学习和验证。训练里见过对手风格，正式程序只读本局的场上信息。</p></article>
+<article><h3>模型怎么装进一个文件</h3>
+<p>每层权重按输出行单独选比例尺，再把小数近似成带符号的 8 位整数，这叫量化。比例尺和偏置仍是单精度小数。随后用短编码保存常见字节，每个特殊字符承载 19 位数据。</p>
+<p>程序启动时一次性解码并还原各层。比赛中只做小规模矩阵运算，无需下载权重。最终源码为 262,008 个字符、570,726 字节，距平台字符上限只差 136 个字符。</p>
+<a class="sectionLink" href="../models/manifest.json">权重与网络结构</a>　<a class="sectionLink" href="../tools/weights.py">打包实现</a></article>
+</div>
+</section>
+<section id="evidence">
+<div class="kicker">06　/　战绩与复验</div>
+<h2>登顶时，和身后的 8 支队伍踢得怎样？</h2>
+<p class="lead">2026 年 12 月 14 日 03:42:59（北京时间），「Sun的足球队」以 v61 位列足球 2v2 总榜第 1。下图记录两个时刻的排位，点击可查看高清原图。</p>
+<div class="snapshot">
+<figure>
+<h3>总榜 · 2,349 ± 69 分</h3>
+<a href="assets/leaderboard-v61.png"><img src="assets/leaderboard-v61.png" alt="足球 2v2 总榜第 1 名，184 场计分，场均净胜 0.84 球" loading="lazy" width="3816" height="1937"></a>
+<figcaption>03:42:59 · 184 场计分，控球率 55.8%，单步耗时第 99 百分位为 2.4 毫秒。</figcaption>
+</figure>
+<figure>
+<h3>直接交手 · 8 组得分率都超过 50%</h3>
+<a href="assets/head-to-head-v61.png"><img src="assets/head-to-head-v61.png" alt="第 1 名对第 2 至第 9 名的交手矩阵，每组 6 或 8 场" loading="lazy" width="2497" height="836"></a>
+<figcaption>03:43:24 · 这张图中本队为 2,353 分。看第一行，百分比下方是对局数。</figcaption>
+<p>对第 2 名和第 3 名的得分率均为 <strong>56%</strong>。对第 5 名和第 9 名的得分率最高，均为 <strong>75%</strong>。一场平局计半分，每个百分比只对应双方当时出战的版本。</p>
+<p>8 组共 56 场，折合 37 分，合计得分率约为 <strong>66.1%</strong>。每组只有 6 或 8 场，单场胜负就能明显改变百分比。<a href="../docs/results.md">查看逐组数据与统计口径 ↗</a></p>
+</figure>
+</div>
+<h2 class="subhead">换边以后，后手更常打平</h2>
+<p class="lead">下面统计 12 月 13 日保存的 194 场 v61 正式比赛。每个种子各踢两场，先后手各 97 场。先手赢了 78 场，后手赢了 28 场，后手有 61 场打平。</p>
+<figure class="diagram" style="margin-top:22px">
+<svg viewBox="0 0 750 134" class="illustration" role="img" aria-label="先手 78 胜 18 平 1 负，后手 28 胜 61 平 8 负。两组各 97 场">
+<g fill="#91eed1"><rect x="78" y="10" width="507" height="42" rx="3"/><rect x="78" y="78" width="182" height="42" rx="3"/></g>
+<g fill="#6a8aa6"><rect x="585" y="10" width="117" height="42"/><rect x="260" y="78" width="396.5" height="42"/></g>
+<g fill="#ff967e"><rect x="702" y="10" width="6.5" height="42"/><rect x="656.5" y="78" width="52" height="42"/></g>
+<g style="text-anchor:middle"><text x="34" y="39" style="font-size:20px">先手</text><text x="34" y="107" style="font-size:20px">后手</text>
+<text x="332" y="39" style="fill:#09291e;font:bold 22px Consolas">78</text><text x="643" y="39" style="font:bold 22px Consolas">18</text><text x="724" y="39" style="fill:#ff967e;font:bold 22px Consolas">1</text>
+<text x="169" y="107" style="fill:#09291e;font:bold 22px Consolas">28</text><text x="458" y="107" style="font:bold 22px Consolas">61</text><text x="682" y="107" style="fill:#34150e;font:bold 22px Consolas">8</text></g>
+</svg>
+<figcaption><span class="key teal">胜 106</span>　　 <span class="key" style="color:#92b2ce">平 79</span>　　 <span class="key red">负 9</span>　 ·　共 97 组换边对局</figcaption>
+</figure>
+<div class="grid2">
+<article><h3>为什么 194 场和 184 场不一样</h3><p>赛果表按比赛发生时间收录，换版后仍然保留。总榜只计算双方当时出战的版本，还会不断计入新对局。</p><p>两组比赛的时间和对手范围都不同。不能用二者的差值推断有多少场被取消，也无法从一次排名单独算出某个模型的贡献。</p></article>
+<article><h3>为什么回放和重算要分开</h3><p>把原始指令交给裁判，能核对球每一步的位置和最终比分。把同样的局面交给 bot 重新决策，还要受机器速度和计时影响。</p><p>关闭可选搜索的时间截断后，把 194 场的实战局面逐步交给 v61。232,800 步中，有 232,743 步复现了本方两人的完整指令。<a href="#film-5-489">第六段的第 489 步</a>就是其余 57 步之一。你可以用公开的 6 场完整回放重算其中 7,200 步。</p></article>
+</div>
+<p class="fine caption">查成绩可以看<a href="../replays/results.csv">逐场记录</a>和<a href="../docs/results.md">两张榜单原图与交手数据</a>。要从代码读起，先看 <a href="../src/decision.inc">Team::act</a>，再沿着各分支查<a href="../README.md">项目说明</a>。</p>
+</section>
+</main>
+<div class="foot"><a href="#film">回到实战 ↑</a><a href="../player.cpp">v61 发布源码</a><a href="../docs/verification.md">复验方法</a><a href="../README.md">项目首页</a>　下载仓库即可离线观看</div>
+<script id="examples" type="application/json">
+[
+  {
+    "label": "开球配合",
+    "title": "开球为什么往回踢？",
+    "intro": "先把两个人分开，给下一脚留下空间。盯住 0 号开球后的跑位，球先往左，人却往右。",
+    "beats": [
+      [
+        167,
+        "人往前，球往后",
+        "0 号距球正好 500，能直接出脚。它把球踢向左上方，同时向前跑。1 号从后场迎上来。"
+      ],
+      [
+        173,
+        "球碰到上沿",
+        "球心的纵坐标降到 150，正好是一个球半径。球反弹向下，横向仍在往回走。"
+      ],
+      [
+        178,
+        "1 号接应",
+        "球来到 (4212, 2561)。1 号距球约 450，立即传向下半场。此时 0 号已经跑到另一条线路上。"
+      ],
+      [
+        183,
+        "接到就能再踢",
+        "0 号距球约 499，已经进入踢球范围。它先送出一脚短球，等自己再次追上。"
+      ],
+      [
+        189,
+        "把防线拉开",
+        "0 号再把球斜送回上方，1 号已跑到上侧。两名对手分散在球场上下两边。"
+      ],
+      [
+        198,
+        "从后场起脚",
+        "球的横坐标只有 4048。两名对手都远离门线，1 号用 (787, 146) 打向右门。"
+      ],
+      [
+        209,
+        "射门得分",
+        "这一步开始时，球距门线还差 504。裁判结算进球，比分从 2 比 2 变成 3 比 2。"
+      ]
+    ]
+  },
+  {
+    "label": "自传接应",
+    "title": "为什么能传给自己？",
+    "intro": "踢球后的冷却只限制下一脚，不妨碍继续跑。这里 0 号利用下边墙反弹，比原计划早一步重新碰到球。",
+    "beats": [
+      [
+        813,
+        "先把球送到前面",
+        "0 号踢出 (273, 230)。本地重算选中的接球人也是 0 号，计划飞行 14 步，预计第 827 步接应。"
+      ],
+      [
+        814,
+        "边跑边改",
+        "重算从这一步起进入接球修正。程序把身体相撞也算进去，重新选择两个人的跑法。"
+      ],
+      [
+        823,
+        "球借墙折返",
+        "球心到达下边界 7850，反弹向场内。0 号距离球约 948，还不能踢。"
+      ],
+      [
+        825,
+        "只差 5",
+        "冷却已经结束，但球心距 0 号约 505。此时只能继续靠近。"
+      ],
+      [
+        826,
+        "抢到提前的一步",
+        "距离缩到约 450，0 号马上以 (705, −380) 斜射。原定第 827 步的接应不再需要。"
+      ],
+      [
+        833,
+        "斜射穿过门口",
+        "本步结算后从 6 比 6 变成 7 比 6。修正跑位有助于理解这段动作，单次回放无法证明另一种跑法一定失败。"
+      ]
+    ]
+  },
+  {
+    "label": "边墙反抢",
+    "title": "两个人夹球，谁去抢？",
+    "intro": "对方两人把球挤在下边墙。0 号从侧面靠近，1 号留在后场。这次反击靠的是第二个人仍能接到斜传。",
+    "beats": [
+      [
+        135,
+        "先留一个人",
+        "对手都贴在下沿，0 号开始靠近。1 号仍在本方门前一侧，横坐标约 1889。"
+      ],
+      [
+        153,
+        "盯住出球口",
+        "两人仍把球挡在墙边。对方 0 号只踢了 (−6, 0)，球几乎留在原地。"
+      ],
+      [
+        155,
+        "双方都能踢",
+        "我方 0 号距球约 430，对方 1 号约 447。重算进入同时争球分支。实际只有对手出脚，球斜向左上方。"
+      ],
+      [
+        162,
+        "留守的人变成射手",
+        "我方 1 号距球约 451，一脚 (796, −86) 从横坐标 2426 远射。对方两人还在下边墙附近。"
+      ],
+      [
+        176,
+        "守转攻得分",
+        "从第 162 步出脚到本步结算，球一共飞行 15 步。比分变成 2 比 1。这一脚超出了优先检查空门的 12 步范围，常规射门搜索仍能找到它。"
+      ]
+    ]
+  },
+  {
+    "label": "最后 31 步",
+    "title": "落后一球，还能等吗？",
+    "intro": "只剩 31 步，9 比 10 落后。0 号先移动一步，再开始传递。1 号最后的射门恰好赶上全场最后一次结算。",
+    "beats": [
+      [
+        1169,
+        "先调整一步",
+        "本地重算选中短开球方案 64。实战里 0 号有权踢球，但只输出加速度 (19, −36)，球仍在原地。"
+      ],
+      [
+        1170,
+        "从短球起步",
+        "0 号向右下方轻踢，6 步后自己能再次出脚。剩下的时间还够传递。"
+      ],
+      [
+        1176,
+        "交给队友",
+        "0 号把球斜送给 1 号。4 步后 1 号即可踢球，它不用等 0 号的冷却结束。"
+      ],
+      [
+        1189,
+        "还剩 11 步",
+        "1 号踢出 (261, 176) 给自己留出射门角度。6 步后会有最后一次机会。"
+      ],
+      [
+        1195,
+        "五步射门",
+        "1 号踢出 (774, −160)。此时只剩 5 次物理结算，必须让球及时越过门线。"
+      ],
+      [
+        1199,
+        "压哨扳平",
+        "球位于 (11323, 3143)，本步前进 683，刚好越过横坐标 12000。第 1200 步的终局比分为 10 比 10。"
+      ]
+    ]
+  },
+  {
+    "label": "被断反例",
+    "title": "预测安全，怎么还会丢球？",
+    "intro": "看红方两名球员刚出脚时的碰撞。原本看起来安全的接球点，在 10 步后变成了对方的射门点。",
+    "beats": [
+      [
+        316,
+        "计划 10 步后自接",
+        "1 号从 (4274, 5023) 踢出 (340, 145)。本地重算给这条自传的拦截余量为正，预计第 326 步接到。"
+      ],
+      [
+        317,
+        "对手互撞改变跑向",
+        "对手 0 号纵向速度从 21 变成 123，单靠一次加速度无法解释。两名防守人碰撞后，其中一人朝接球点加速。"
+      ],
+      [
+        325,
+        "看似仍能接到",
+        "双方都还不能踢球。下一步人球碰撞会让球偏离原来推算的落点。"
+      ],
+      [
+        326,
+        "差 18 就够得着",
+        "我方 1 号距球约 518，超过 500。对方 0 号只差约 450，可以直接踢出 (−786, −148)。"
+      ],
+      [
+        336,
+        "被反击得分",
+        "本步结束后比分变成 3 比 5。v61 已有碰撞检查，仍漏掉这条线路。"
+      ]
+    ]
+  },
+  {
+    "label": "控球风险",
+    "title": "门前很空，为什么继续传？",
+    "intro": "球门附近没人，不代表皮球飞过去的路上也没人。这里展示保守选择的代价，以及为什么不能凭一场球断言改射就能赢。",
+    "beats": [
+      [
+        394,
+        "看上去是空门",
+        "0 比 0。两名对手离门线都很远。复盘计算的直射拦截余量约 66，低于常规空门优先检查的 178。1 号向后轻踢。"
+      ],
+      [
+        400,
+        "退后 714",
+        "球的横坐标从 7211 降至 6497。1 号又拿到球，眼前的控球计划奏效了。"
+      ],
+      [
+        483,
+        "连续控球仍未得分",
+        "1 号再次向前输送，准备在下方接应。第 394 步的机会已经过去。"
+      ],
+      [
+        489,
+        "这里重算不同",
+        "正式指令为 (−284, −80)。本地重算选择了 (−115, −192)。后续画面仍按实战指令推进。"
+      ],
+      [
+        494,
+        "被对手截走",
+        "对方 0 号距离球约 466，抢先踢向本方半场。我方 1 号仍在冷却。"
+      ],
+      [
+        519,
+        "代价延后出现",
+        "本步结束后本方先丢一球，最终 6 比 7。中间隔了多次决策，不能把这粒失球完全归因于第 394 步。"
+      ]
+    ]
+  }
+]
+</script>
+<script src="matches.js"></script>
+<script src="guide.js"></script>
+</body></html>

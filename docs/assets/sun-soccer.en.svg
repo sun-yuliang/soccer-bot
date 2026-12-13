@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 448" width="1280" height="448" role="img" aria-labelledby="title desc" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+  <title id="title">Sun Soccer v61 · Ranked #1 in 2v2 soccer</title>
+  <desc id="desc">The standings on December 14, 2026, and the pitch at step 1195. Player 1 has five steps left to equalize.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0c1623"/><stop offset="1" stop-color="#102c34"/></linearGradient>
+    <pattern id="turf" width="2400" height="8000" patternUnits="userSpaceOnUse"><rect width="2400" height="8000" fill="#0b3d3c"/><rect width="1200" height="8000" fill="#104541"/></pattern>
+    <pattern id="net" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 0H100V100" fill="none" stroke="#49837f" stroke-width="24"/></pattern>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 0H32V32" stroke="#91eed1" stroke-width="1" fill="none" opacity=".065"/></pattern>
+  </defs>
+  <rect width="1280" height="448" rx="22" fill="url(#sky)"/>
+  <rect width="1280" height="448" rx="22" fill="url(#grid)"/>
+  <g transform="translate(52 52)">
+    <path d="M12 0H25L13 30H0Z" fill="#91eed1"/><path d="M32 0H45L33 30H20Z" fill="#74c7ff"/>
+    <text x="64" y="24" font-size="23" font-weight="700" letter-spacing="4" fill="#91eed1">MATCH DAY</text>
+    <rect x="267" y="1" width="72" height="29" rx="6" fill="#174741"/>
+    <text x="303" y="23" font-size="21" font-weight="700" fill="#99f5d5" text-anchor="middle">v61</text>
+    <text x="530" y="23" text-anchor="end" font-size="20" font-weight="bold" fill="#abc5cf">2026.12.14</text>
+    <text y="128" x="20" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="82" letter-spacing="-4" textLength="532" lengthAdjust="spacingAndGlyphs" transform="skewX(-10)" fill="#f3f8f9">Sun <tspan fill="#91eed1">Soccer</tspan></text>
+    <text x="1" y="180" font-size="25" fill="#c1d6de" letter-spacing="1">2v2   /   C++17   /   10 neural networks</text>
+    <path d="M2 215H530" stroke="#35525b" stroke-width="2"/>
+    <g font-size="52" font-weight="bold" fill="#f1f7fb" letter-spacing="-1">
+      <text x="0" y="289" fill="#ffe198">#1</text><text x="150" y="289">2,349</text><text x="365" y="289">184</text>
+    </g>
+    <g font-size="22" fill="#abc5cf">
+      <text x="2" y="326">Rank</text><text x="151" y="326">Rating</text><text x="365" y="326">Rated games</text>
+    </g>
+  </g>
+  <g transform="translate(650 32) scale(.048)">
+    <path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="url(#turf)" stroke="#70b2a0" stroke-width="42"/>
+    <g fill="none" stroke="#679c93" stroke-width="27" opacity=".66">
+      <path d="M6000 0V8000M0 2080H1700V5920H0M12000 2080H10300V5920H12000"/>
+      <circle cx="6000" cy="4000" r="1160"/><circle cx="6000" cy="4000" r="54" fill="#91eed1"/>
+    </g>
+    <g fill="url(#net)" stroke="#9fc9ba" stroke-width="23"><rect x="-360" y="3000" width="360" height="2000"/><rect x="12000" y="3000" width="360" height="2000"/></g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#80d4ff" stroke-width="52" opacity=".7" stroke-dasharray="90 126">
+        <polyline points="5500,4586 5519,4550 5563,4548 5629,4577 5715,4633 5819,4713 5939,4815 6074,4936 6218,5068 6250,5296 6314,5516 6409,5725 6477,5877 6520,5978 6542,6032 6523,6101 6501,6163 6492,6224 6502,6291 6534,6364 6590,6438 6660,6504 6743,6567 6840,6629 6950,6690 7073,6750 7199,6804"/><polyline points="2000,4080 2037,4063 2104,4028 2198,3977 2316,3912 2456,3834 2616,3744 2794,3643 2993,3541 3211,3438 3446,3334 3696,3229 3961,3135 4239,3051 4529,2976 4830,2909 5136,2866 5449,2837 5770,2815 6098,2797 6433,2781 6746,2806 7039,2867 7314,2960 7573,3082 7818,3230 8050,3402"/>
+      </g>
+      <polyline stroke="#ffe198" stroke-width="55" points="6000,4586 6000,4586 6071,4713 6139,4836 6204,4955 6267,5070 6328,5181 6387,5288 5810,4749 5251,4227 4709,3721 4184,3231 4529,3173 4863,3117 5186,3063 5499,3011 5802,2961 6095,2913 6379,2867 6654,2823 6920,2781 7181,2957 7434,3127 7679,3291 7916,3450 8145,3604 8367,3753"/>
+      <polyline stroke="#ffde80" stroke-width="60" stroke-dasharray="94 110" points="8367,3753 9141,3593 9891,3438 10618,3288 11323,3143 12006,3003"/>
+    </g>
+    <g fill="#ffe198" stroke="#12322d" stroke-width="32"><circle cx="6000" cy="4586" r="110"/><circle cx="6387" cy="5288" r="110"/><circle cx="4184" cy="3231" r="110"/><circle cx="6920" cy="2781" r="110"/></g>
+    <g transform="translate(7199 6804)">
+      <circle r="280" fill="#80d4ff" stroke="#0d2932" stroke-width="52"/>
+      <text y="106" text-anchor="middle" font-size="310" font-weight="bold" fill="#071e24">0</text>
+    </g>
+    <g transform="translate(7337 6221)">
+      <circle r="280" fill="#ff9578" stroke="#0d2932" stroke-width="52"/>
+      <text y="106" text-anchor="middle" font-size="310" font-weight="bold" fill="#071e24">0</text>
+    </g>
+    <g transform="translate(11470 3929)">
+      <circle r="280" fill="#ff9578" stroke="#0d2932" stroke-width="52"/>
+      <text y="106" text-anchor="middle" font-size="310" font-weight="bold" fill="#071e24">1</text>
+    </g>
+    <g transform="translate(8050 3402)">
+      <circle r="280" fill="#80d4ff" stroke="#0d2932" stroke-width="52"/>
+      <text y="106" text-anchor="middle" font-size="310" font-weight="bold" fill="#071e24">1</text>
+    </g>
+    <circle cx="8367" cy="3753" r="177" fill="#fff3bc" stroke="#122a31" stroke-width="45"/>
+    <circle cx="12006" cy="3003" r="360" fill="#ffde80" opacity=".14"/>
+    <circle cx="12006" cy="3003" r="165" fill="none" stroke="#ffe198" stroke-width="48"/>
+  </g>
+  <g font-family="Consolas, Menlo, monospace" font-size="21" font-weight="bold">
+    <text x="706" y="80" fill="#a6d7ca">1195 / 1200</text>
+    <text x="1165" y="80" fill="#fff" text-anchor="end"><tspan fill="#80d4ff">9</tspan> : <tspan fill="#ff9578">10</tspan></text>
+  </g>
+</svg>

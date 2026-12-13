@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sun Soccer v61 · Illustrated strategy guide</title>
+<meta name="description" content="Step through six ranked 2v2 plays to see how sun soccer v61 passes, wins the ball back and scores at the buzzer.">
+<link rel="alternate" hreflang="zh-CN" href="index.html">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><nav aria-label="Sections"><a href="#film" class="brand"><i></i>sun soccer <b>v61</b></a><div>
+<a href="#film">Replays</a><a href="#read">Possession</a><a href="#attack">Attack</a><a href="#guard">Defense</a><a href="#clock">Clock</a><a href="#models">Models</a><a href="#evidence">Results</a><a href="../README.en.md">Project ↗</a>
+</div><aside class="language" aria-label="中文 / English"><a id="language" href="index.html" hreflang="zh-CN" lang="zh-CN">中文</a><span>·</span><b>English</b></aside></nav></header>
+<main>
+<section id="film">
+<div class="kicker">sun soccer  /  2v2  ·  STRATEGY GUIDE  /  v61</div>
+<h1>Where will the next pass go?</h1>
+<p class="lead">Player 0 kicks back into the team’s own half and sprints forward. Eleven steps later, player 1 collects the rebound. There’s already a teammate waiting upfield. When v61 picks a pass, it looks at where the ball will go, who will reach it first and whether the next touch could set up a shot.</p>
+<div id="cases" class="tabs" role="group" aria-label="Choose a ranked play"></div>
+<div class="filmgrid">
+<figure class="frame">
+<div class="row score"><strong><span>Us</span><b id="score">2 ∶ 2</b><span id="opp" class="red">Opponent</span></strong><span id="step" class="mono"></span></div>
+<svg id="pitch" class="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -450 14200 8900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Step-by-step pitch view. Our team attacks from left to right.">
+<defs>
+<pattern id="stripes" width="2400" height="8000" patternUnits="userSpaceOnUse"><rect width="2400" height="8000" fill="#103e3b"/><rect width="1200" height="8000" fill="#154641"/></pattern>
+<pattern id="net" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M0 0H120V120" fill="none" stroke="#92bbaf" stroke-width="16" opacity=".75"/></pattern>
+</defs>
+<g fill="url(#net)" stroke="#82b6ab" stroke-width="21"><rect x="-320" y="3000" width="320" height="2000"/><rect x="12000" y="3000" width="320" height="2000"/></g>
+<path d="M0 3000V1000L1000 0H11000L12000 1000V3000M12000 5000V7000L11000 8000H1000L0 7000V5000" fill="none" stroke="#78bda9" stroke-width="72"/>
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="url(#stripes)"/>
+<g fill="none" stroke="#8acabc" opacity=".42" stroke-width="24">
+<path d="M6000 0V8000M0 2130H1680V5870H0M12000 2130H10320V5870H12000"/>
+<circle cx="6000" cy="4000" r="1180"/><circle cx="6000" cy="4000" r="68" fill="#c8f5e3"/>
+<path d="M0 3000V5000M12000 3000V5000" stroke-width="44"/>
+</g>
+<g fill="#eaffef"><circle cx="0" cy="3000" r="72"/><circle cx="0" cy="5000" r="72"/><circle cx="12000" cy="3000" r="72"/><circle cx="12000" cy="5000" r="72"/></g>
+<g id="paths" fill="none" stroke-linejoin="round" stroke-linecap="round"></g>
+<g id="dots"></g><g id="goal"></g>
+</svg>
+<div class="legend"><span class="key blue">Us →</span><span class="key red">Opponent</span><span class="key gold">Ball</span><span>Solid lines show the past, dashes the next flight</span></div>
+<div class="timebar"><span id="lo"></span><input type="range" id="scrub" aria-label="Match step"><span id="hi"></span></div>
+<div class="controls"><button type="button" class="primary" id="play">Play</button><button id="prev">Back</button><button id="next">Next</button>
+<select id="speed" aria-label="Playback speed"><option value="2">2 steps/s</option><option value="5" selected>5 steps/s</option><option value="10">10 steps/s</option><option value="20">20 steps/s</option></select>
+<label><input id="trail" type="checkbox" checked>Show future path</label></div>
+</figure>
+<aside class="playtext">
+<div class="stamp" id="caseMeta"></div><h2 id="playTitle"></h2><p id="intro"></p>
+<div id="beats" role="group" aria-label="Jump to a key step"></div>
+<div class="note"><h3 id="beatTitle"></h3><p id="beatInfo"></p></div>
+<div class="action"><div id="kick" class="gold"></div>
+<p class="muted">Distance to the ball · Highlighted players can kick now</p><div id="dist" class="stats"></div>
+<p id="trace"></p><div class="fine" id="record"></div></div>
+</aside>
+</div>
+<noscript>Enable JavaScript to play the clips. You can still read the diagrams and explanations below.</noscript>
+<details><summary>How to read the replay and the local decisions</summary>
+<p>Choose a clip and click a number to jump to a key step. Drag the slider or use the arrow keys to move one step at a time. Space plays or pauses. The notes explain the most recent key step. Distances and kicks update every step. The dashed line traces the actual path up to the next kick or goal. Hide it to guess who will reach the ball.</p>
+<p>Each frame uses the official positions at the start of the step. We mirror games played on the right, so our team always attacks to the right. Each side has players 0 and 1. The center circle and goal areas are visual guides. On a scoring step we show the positions before the goal and the score afterward. Distances are measured center to center. The display rounds the numbers, while kick eligibility uses exact distances and cooldowns.</p>
+<p>Replays contain commands. To infer the decision branch, we run the bot again on every recorded state with the optional time limits off. We compare both players’ full commands and flag differences. Even a match confirms only that the actions agree. Use the link under each play for the full replay text. To watch all 1,200 steps, download the repository, open <code>kit/viewer.html</code> in a browser and drop in the matching file from <code>replays/</code>.</p>
+</details>
+</section>
+<section id="read">
+<div class="kicker">01  /  READING THE PITCH</div>
+<h2>How one program coordinates two players</h2>
+<p class="lead">The referee starts a separate process for each player. Both see the entire pitch, plan for the team and output the command for their own number. The passer can anticipate the receiver’s run.</p>
+<div class="gate">
+<figure class="diagram">
+<svg class="illustration" viewBox="0 0 430 232" role="img" aria-label="The two processes reorder teammates into the same slots, plan both moves, then each prints its own command.">
+<g fill="#18344a" stroke="#36617a"><rect x="6" y="9" width="194" height="46" rx="9"/><rect x="230" y="9" width="194" height="46" rx="9"/></g>
+<g stroke="#73b9c8" stroke-width="2" fill="none"><path d="M103 55V85m-6-7 6 7 6-7M327 55V85m-6-7 6 7 6-7M103 149V178m-6-7 6 7 6-7M327 149V178m-6-7 6 7 6-7"/></g>
+<g fill="#153934" stroke="#397564"><rect x="6" y="87" width="194" height="62" rx="9"/><rect x="230" y="87" width="194" height="62" rx="9"/></g>
+<g fill="#18344a" stroke="#36617a"><rect x="6" y="180" width="194" height="43" rx="9"/><rect x="230" y="180" width="194" height="43" rx="9"/></g>
+<g text-anchor="middle"><text x="103" y="38">Player 0 sees 0, then 1</text><text x="327" y="38">Player 1 sees 1, then 0</text>
+<text x="103" y="114">Order by ID 0, 1</text><text x="327" y="114">Order by ID 0, 1</text><text x="103" y="136">Plan both moves</text><text x="327" y="136">Plan both moves</text>
+<text x="103" y="207">Send only move 0</text><text x="327" y="207">Send only move 1</text></g>
+</svg>
+<figcaption>The referee mirrors the right team’s horizontal positions and velocities. Both teams see themselves attacking rightward. The message field stays at zero. Each process has its own timer, so the two searches occasionally stop at different points.</figcaption>
+</figure>
+<ol>
+<li><strong>Read position and momentum</strong><p>Start with the positions and velocities of the ball and all four players, plus player cooldowns. Compare with the previous frame to estimate acceleration. A restart clears unfinished plans.</p></li>
+<li><strong>Who can kick right now?</strong><p>The player must be within 500 units of the ball, center to center, with zero cooldown. If both teams can kick, resolve the challenge first. If only our team can kick, choose whether to keep possession, pass or shoot.</p></li>
+<li><strong>Is a pass in flight?</strong><p>When no one can kick, check for danger at the receiving spot. Compare the ball and receiver with the plan. If they have drifted off course, adjust the run.</p></li>
+<li><strong>What if no route still works?</strong><p>Look for a loose ball, a block or a save. Then use the ball position, clock and opposing runs to assign defensive roles. One player can chase while the other covers.</p></li>
+</ol></div>
+<p class="fine caption">A match lasts 1,200 steps. Each command carries two acceleration components, two kick components and a message. The pitch is 12,000 × 8,000. Player and ball radii are 300 and 150. Acceleration is capped at 40 and kick speed at 800. After moving, players retain about 90% of their velocity and the ball 97%, rounded toward zero. Starting and stopping take time. <a href="../kit/RULES.en.md">Rules</a> · <a href="../src/main.inc">Input and output</a> · <a href="../src/decision.inc">Decision order</a></p>
+</section>
+<section id="attack">
+<div class="kicker">02  /  ATTACK</div>
+<h2>Pick the destination before the power</h2>
+<p class="lead">The ball moves faster than a player. Aim at a teammate’s feet and the teammate may have moved by the time it arrives. The bot picks a future meeting point and works backward to the kick direction and speed.</p>
+<div class="grid2">
+<figure class="diagram">
+<h3>A back pass sets up two crossing runs</h3>
+<svg class="illustration" viewBox="-210 -360 12420 8720" role="img" aria-label="Steps 167–178. The ball bounces off the top wall, player 1 moves in from the left and player 0 runs forward.">
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="#103e3b" stroke="#478579" stroke-width="48"/>
+<g fill="none" stroke="#72a998" stroke-width="32" opacity=".65"><path d="M6000 0V8000"/><circle cx="6000" cy="4000" r="1150"/></g>
+<path d="M6000 4115L5807 3339 5620 2587 5439 1858 5264 1151 5095 466 4932 150 4774 665 4621 1164 4473 1648 4330 2117 4212 2561" fill="none" stroke="#ffdf86" stroke-width="82"/>
+<path d="M2000 3428L3814 2772M5500 4115L6281 4994" fill="none" stroke="#74c7ff" stroke-width="75" stroke-dasharray="125 112"/>
+<g fill="#74c7ff"><circle cx="2000" cy="3428" r="280" opacity=".4"/><circle cx="3814" cy="2772" r="315"/><circle cx="5500" cy="4115" r="280" opacity=".4"/><circle cx="6281" cy="4994" r="315"/></g>
+<g fill="#ffdf86"><circle cx="6000" cy="4115" r="148"/><circle cx="4932" cy="150" r="148"/><circle cx="4212" cy="2561" r="148"/></g>
+<g fill="#ff967e"><circle cx="6521" cy="3370" r="300"/><circle cx="8421" cy="4380" r="300"/></g>
+<g style="text-anchor:middle"><text x="3814" y="2900" style="font:bold 420px Consolas;fill:#0b2331">1</text><text x="6281" y="5120" style="font:bold 420px Consolas;fill:#0b2331">0</text></g>
+<text x="5700" y="960" style="font-size:425px;fill:#ffdf86">Bounce at 173</text><text x="620" y="1990" style="font-size:420px">1 receives</text><text x="6250" y="6090" style="font-size:420px">0 goes forward</text><text x="600" y="7040" style="font-size:370px;fill:#acd1c8">Ranked game · Steps 167–178</text>
+</svg>
+<figcaption>Yellow shows the actual path of the ball. Blue dashes connect the start and end positions of each run. Red dots show the defenders at reception. The kickoff search tries both walls for rebounds a teammate can reach in 10 to 14 steps.</figcaption>
+</figure>
+<article><h3>Three checks before a shot</h3>
+<p><b class="gold">Can it reach the goal?</b> The target is x = 12,000, from y = 3,000 to 5,000. A table of ball deceleration rules out shots that fall short or arrive too late. The bot then searches integer kick vectors. A regular direct shot can look ahead up to 18 steps.</p>
+<p><b class="gold">Can a defender block it?</b> At each step, the bot compares the path with defenders’ momentum, acceleration limits and predicted runs. It also considers player collisions, teammates blocking the shot and wall angles. The smallest distance between the ball and the defenders’ reachable areas is the safety margin. A negative margin indicates a possible block.</p>
+<p><b class="gold">Is now the right time?</b> Close chances and sufficiently safe open goals have priority. Other shots depend on the score, time left and quality of the pass options. A teammate may even stop moving to avoid deflecting a shot in flight.</p>
+<a class="sectionLink" href="#film-0">Watch the kickoff ↗</a></article>
+</div>
+<div class="tiles">
+<div><strong>①</strong><b>Generate routes</b>Self-pass, teammate or wall</div>
+<div><strong>②</strong><b>Test feasibility</b>Speed, reach, cooldown and contact</div>
+<div><strong>③</strong><b>Keep varied targets</b>Group by receiver and area</div>
+<div><strong>④</strong><b>Look past reception</b>Future shots, risk and time</div>
+</div>
+<div class="grid2">
+<article><h3>Why keep several destinations?</h3>
+<p>If the top 20 passes all go to one corner, a single defender can shut down all 20. The bot divides the pitch into eight columns and nine rows for each of two receivers. Keeping one strong route per cell yields at most 144 candidates, often fewer.</p>
+<p>A regular pass usually looks ahead up to 14 steps. The kicker sits out the next five steps and can kick again on the sixth. A teammate has an independent cooldown and can move the ball on sooner.</p>
+<a class="sectionLink" href="#film-1">Watch a self-pass arrive a step early ↗</a></article>
+<article><h3>When is another look worth it?</h3>
+<p>The bot simulates up to three defensive responses for a shortlist. It typically examines at most 20 routes in depth, up to 32 near the end. When time runs short, it uses the best result already available.</p>
+<p>The base score is adjusted using the average continuation, the worst continuation and a network estimate. A pass that traps the receiver in a corner usually loses out to a pass that leaves a direct shot.</p>
+<details><summary>See the scoring formula</summary><p>Add 0.74 times the mean continuation score and 0.26 times the worst continuation score multiplied by the risk coefficient to the base score. The default coefficient is 1.5106. Regular attack searches can apply <code>valuation</code>. With 40 steps or fewer, they can also apply <code>endNet</code>. Possession mode has its own filters.</p></details></article>
+</div>
+<div class="callout"><b>Even an open goal has conditions.</b> The usual priority check requires the ball to be at x ≥ 3,850, both defenders to be at least 2,160 units from the goal segment, a goal within 12 steps and an interception margin of at least 178. Some requirements relax when trailing. Other shot searches can still find longer attempts. <a href="#film-5">See why the bot passed up a shot</a></div>
+<p class="fine caption"><a href="../src/shooting.inc">Shot search</a> · <a href="../src/passing.inc">Pass candidates and defaults</a> · <a href="../src/lookahead.inc">Lookahead</a> · <a href="../src/possession.inc">Receiving and avoiding contact</a> · <a href="../src/scramble.inc">Escaping pressure</a> · <a href="../src/attack.inc">Order of kicks</a></p>
+</section>
+<section id="guard">
+<div class="kicker">03  /  DEFENSE</div>
+<h2>Who presses and who guards the goal?</h2>
+<p class="lead">Player 0 starts at midfield and player 1 starts deep. Their jobs change as soon as the ball moves. The bot estimates which side can reach the ball first and treats threats near goal, wall traps and ordinary passes differently.</p>
+<div class="duel">
+<figure class="diagram"><h3>When covering pays off</h3>
+<svg class="illustration" viewBox="-310 -130 12620 8600" role="img" aria-label="At step 155, player 0 presses at the wall while player 1 stays deep. Player 1 cuts out a diagonal pass and shoots from range.">
+<path d="M0 1000L1000 0H11000L12000 1000V7000L11000 8000H1000L0 7000Z" fill="#103e3b" stroke="#478579" stroke-width="48"/>
+<path d="M6000 0V8000M0 3000V5000M12000 3000V5000" stroke="#7eb9a8" opacity=".5" stroke-width="50"/>
+<path d="M6872 7850L2426 5163" stroke="#ff967e" stroke-width="76" fill="none" stroke-dasharray="160 80"/>
+<path d="M2426 5163L11980 4160" stroke="#ffdf86" stroke-width="76" stroke-dasharray="160 80" fill="none"/>
+<path d="M1527 4846L2001 5012" stroke="#74c7ff" stroke-width="74"/>
+<g fill="#ff967e"><circle cx="6251" cy="7700" r="300"/><circle cx="7293" cy="7700" r="300"/></g>
+<g fill="#74c7ff"><circle cx="6774" cy="7431" r="300"/><circle cx="1527" cy="4846" r="300"/></g>
+<circle cx="2426" cy="5163" r="160" fill="#ffdf86"/><circle cx="6872" cy="7850" r="150" fill="#ffdf86"/>
+<text x="850" y="4020" style="font-size:442px">1 stays back</text><text x="7400" y="6960" style="font-size:442px">0 closes in</text>
+<text x="5050" y="3800" style="font-size:438px;fill:#ffdf86">Shot at 162 →</text>
+<text x="850" y="6760" style="font-size:411px;fill:#ffbcac">Their pass ↖</text>
+<text x="800" y="1150" style="font-size:372px;fill:#acd1c8">Ranked game · Positions at step 155</text>
+</svg><figcaption>Dashes connect the approximate kick positions and goal. Player 0 draws the challenge. Player 1 stays deep enough to intercept the opponents’ pass back into play and shoot immediately.</figcaption>
+<a class="sectionLink" href="#film-2-155">Watch player 1 score from deep ↗</a></figure>
+<article><h3>When the prediction fails</h3>
+<p>At step 316 against Sparxie, player 1 chooses a self-pass. The defenders collide, changing one player’s velocity. At the planned reception on step 326, both players are off cooldown, but only the opponent can kick.</p>
+<div class="bars" aria-label="Distance to the ball. The white line marks the 500-unit kick limit.">
+<label>Our player 1 <b class="blue">≈ 518</b></label><div><i style="width:86.33%"></i></div>
+<label>Their player 0 <b class="red">≈ 450</b></label><div><i style="width:75%;background:var(--red)"></i></div>
+<span class="fine">The white line marks 500 units. A shorter bar means the player is closer.</span></div>
+<p>v61 checks some interceptions following collisions but misses this one. Looking only at positions near the target can hide the effect of a collision on the very first step.</p>
+<a class="sectionLink" href="#film-4-326">Jump to the interception ↗</a></article>
+</div>
+<div class="grid3">
+<article><h3>Defending a pass</h3><p>Check first for a direct goal threat. Predict the next reception, then use recent opponent movements to assign pressing and blocking runs. A player who can get there first may switch to a direct interception.</p></article>
+<article><h3>Breaking a wall trap</h3><p>Read the direction along the wall and the outlet. Decide who closes in and who covers the near post. The wall tactic, close-range clearance network and stall-breaking rules have separate triggers.</p></article>
+<article><h3>When both teams can kick</h3><p>The referee caps each kick, sums the vectors and caps the result. Opposite kicks can cancel. The bot compares possible responses along the touchline and has a separate routine for its own end line.</p></article>
+</div>
+<p class="fine caption">Near the end, the covering player checks for direct shots and rebounds after the next reception. An emergency save can override the original defensive move. <a href="../src/defense.inc">Defense and reception</a> · <a href="../src/pressure.inc">Coordinated pressure</a> · <a href="../src/curtain.inc">Wall play</a> · <a href="../src/contest.inc">Contested kicks</a> · <a href="../src/coverage.inc">Cover and interceptions</a></p>
+</section>
+
+<section id="clock">
+<div class="kicker">04  /  THE CLOCK</div>
+<h2>Same ball, different score</h2>
+<p class="lead">The team that concedes kicks off next. Scoring early can give the opponent enough time for a full attack. When possession is safe, the bot uses the length of earlier attacks in the match to estimate how many steps it should leave itself.</p>
+<div class="clockBox" style="margin-top:24px">
+<div><div class="stamp">TRY IT  /  OUR KICKOFF</div>
+<div id="scores" class="tabs" role="group" aria-label="Choose the score difference"><button data-diff="-1" aria-pressed="true">Down one</button><button data-diff="0" aria-pressed="false">Level</button><button data-diff="1" aria-pressed="false">Up one</button></div>
+<label for="remaining">Steps left <output id="seconds" for="remaining">31</output> </label>
+<input type="range" id="remaining" min="1" max="600" value="31">
+<div class="row" style="justify-content:space-between"><span class="fine">1 step</span><span class="fine">600 steps</span></div>
+<div class="tabs" style="margin:5px 0"><button data-left="12">12 steps</button><button data-left="31">31 steps</button><button data-left="120">120 steps</button><button data-left="500">500 steps</button></div></div>
+<div><h3 id="timeTitle">Consider a short kickoff</h3><ul id="gates" aria-live="polite"></ul>
+<p class="fine">The example uses selected thresholds from the v61 defaults. Positions, opponents’ responses, available routes and CPU time also affect the decision. <a href="#film-3">Watch the equalizer in the last 31 steps ↗</a></p></div></div>
+<div class="grid3">
+<article><h3>Level or one down</h3><p>With 15 to 31 steps left at kickoff, a network can compare 20 short routines. If the receiver would run out of time to shoot, an immediate shot becomes more attractive.</p></article>
+<article><h3>Protecting a lead</h3><p>With 42 steps or fewer, a likely interception on a regular shot makes the bot look for a safe way to retain possession. In some deep positions it prioritizes a long clearance inside the last 25 steps.</p></article>
+<article><h3>After a long possession</h3><p>If the team kicked off with at least 238 steps left, kept the ball and is level or down one, it can switch back to attack once with 120 to 155 steps left. An opponent getting a chance to kick closes that window.</p></article>
+</div>
+<p class="fine caption">Each process also watches its CPU budget. Step 0 allows 1,000 ms and subsequent steps allow 10 ms. Shot search, pass evaluation and reception adjustments check elapsed time independently. Several stop doing extra work after roughly 3 to 4.5 ms. <a href="../src/clock.inc">Timing possession</a> · <a href="../src/team.inc">Changing the plan</a> · <a href="../src/field.inc">Timing the search</a></p>
+</section>
+<section id="models">
+<div class="kicker">05  /  THE MODELS</div>
+<h2>Ten small networks, ten different jobs</h2>
+<p class="lead">Each network learns to score options from many game situations. Rules decide which question matters right now. A network can then predict a run or compare choices. Some steps only need to execute an existing route.</p>
+<div class="tiles">
+<div><strong>01</strong><b>Read opponents</b>Predict the next run</div>
+<div><strong>02 – 04</strong><b>Move off the ball</b>Press, cover and clear</div>
+<div><strong>05 – 06</strong><b>Compare passes</b>Open play and the final seconds</div>
+<div><strong>07 – 10</strong><b>Set the tempo</b>Choose a restart and adapt</div>
+</div>
+<table aria-label="Ten networks with their input and output sizes and roles"><thead><tr><th>Network and source</th><th>Input → output</th><th>Role on the pitch</th></tr></thead>
+<tbody>
+<tr><td><a href="../src/prediction.inc">tracking</a></td><td>68 → 16</td><td>Predicts both opponents’ next accelerations and how far they will move from their inertial paths after 4, 8 and 12 steps. Nearby predictions provide intermediate estimates.</td></tr>
+<tr class="divider"><td><a href="../src/pressure.inc">pressing</a></td><td>160 → 64</td><td>Scores 32 movement options per player during regular defense using recent opponent actions and likely reception points. The bot then checks who can intercept directly.</td></tr>
+<tr><td><a href="../src/pressure.inc">countdown</a></td><td>176 → 64</td><td>Adds time remaining, goal difference and goal coverage for late defense. Common triggers are 410 or fewer steps at kickoff or 55 or fewer left now. Wall situations have exceptions.</td></tr>
+<tr><td><a href="../src/wall.inc">splitter</a></td><td>48 → 34</td><td>Uses local coordinates along the wall. Each player compares 16 acceleration directions and staying at zero acceleration, then maps the chosen direction back onto the pitch.</td></tr>
+<tr class="divider"><td><a href="../src/evaluation.inc">valuation</a></td><td>100 → 4</td><td>Adjusts a pass score based on its path and the following position, including attacking potential and the risk of losing the ball.</td></tr>
+<tr><td><a href="../src/lookahead.inc">endNet</a></td><td>208 → 8</td><td>Evaluates late passes using the angle of the next shot, obstruction and time left. Five outputs cover scoring, interception, a quick finish, a final chance and the risk of a counterattack.</td></tr>
+<tr class="divider"><td><a href="../src/kickoff.inc">kickValue</a></td><td>28 → 16</td><td>Rates 16 fast kickoffs using runs seen on earlier restarts. The default mode chooses from the first ten and checks the selected route.</td></tr>
+<tr><td><a href="../src/attack.inc">sprintNet</a></td><td>48 → 40</td><td>Scores 20 routines for very short restarts with two outputs each. After transforming the outputs, the bot adds 0.19 times the secondary score to the primary score. It may run one step before kicking.</td></tr>
+<tr><td><a href="../src/team.inc">decisionNet</a></td><td>88 → 8</td><td>Compares eight tempos on the first reception if there were 38–590 steps left at kickoff and the team was level or one down. An alternative has to beat the default by more than 0.042.</td></tr>
+<tr><td><a href="../src/tempo.inc">tempoNet</a></td><td>88 → 8</td><td>If the first decision kept the plan, the bot can reconsider eight options after a kickoff with 86–478 steps left, level or one down. Both decisions must come less than 19 steps after kickoff.</td></tr>
+</tbody></table>
+<p class="fine" style="margin-top:12px">Input and output sizes count numbers. For instance, 64 outputs can represent two groups of 32 movement scores. They tell you nothing about how many steps the bot simulates.</p>
+<div class="grid2">
+<article><h3>How the networks learn</h3>
+<p>Observed runs teach movement prediction. For defense the two players face different attacks and learn from the results through reinforcement learning. Late-game defense training sometimes continues after a turnover to check whether the team immediately loses the ball again.</p>
+<p>During pass training, the same position branches into several continuations to compare receivers and tempos. Training and validation of the v61 late-passing model used 210,746 positions with five continuations each. At match time the program reads only the current game.</p></article>
+<article><h3>How ten networks fit in one file</h3>
+<p>Quantization gives each output row its own scale and approximates the weights with signed 8-bit integers. Scales and biases remain single-precision floats. Common bytes get shorter codes. Each special source character holds 19 bits.</p>
+<p>At startup the bot decodes the weights once. Small matrix operations handle inference during play without any downloads. The submission is 262,008 characters and 570,726 bytes, just 136 characters below the limit.</p>
+<a class="sectionLink" href="../models/manifest.json">Weights and layers</a> <a class="sectionLink" href="../tools/weights.py">Packing code</a></article>
+</div>
+</section>
+<section id="evidence">
+<div class="kicker">06  /  RESULTS AND VERIFICATION</div>
+<h2>How did the leader fare against the next eight teams?</h2>
+<p class="lead">At 03:42:59 on December 14, 2026 (UTC+8), sun soccer v61 ranked first on the 2v2 soccer ladder under the name Sun的足球队. The screenshots capture two moments. Open either image at full resolution.</p>
+<div class="snapshot">
+<figure>
+<h3>Leaderboard · 2,349 ± 69</h3>
+<a href="assets/leaderboard-v61.png"><img src="assets/leaderboard-v61.png" alt="First on the 2v2 ladder after 184 rated games, with a goal difference of +0.84 per game" loading="lazy" width="3816" height="1937"></a>
+<figcaption>03:42:59 · 184 rated games, 55.8% possession and a 99th percentile step time of 2.4 ms.</figcaption>
+</figure>
+<figure>
+<h3>Over 50% of the points in all eight matchups</h3>
+<a href="assets/head-to-head-v61.png"><img src="assets/head-to-head-v61.png" alt="Head-to-head results for ranks 1 through 9. Each matchup in the first row has six or eight games." loading="lazy" width="2497" height="836"></a>
+<figcaption>03:43:24 · The rating here is 2,353. In the first row, the number below each percentage is the game count.</figcaption>
+<p>The team earned <strong>56%</strong> of the available points against both second and third place. Its highest share was <strong>75%</strong> against both fifth and ninth place. A draw is worth half a point. Each percentage covers only the versions active at the time.</p>
+<p>The team earned 37 of 56 possible points, or <strong>66.1%</strong>. With six or eight games per opponent, a single result can move the percentage substantially. <a href="../docs/results.en.md">See the breakdown and scoring method ↗</a></p>
+</figure>
+</div>
+<h2 class="subhead">More draws when defending first</h2>
+<p class="lead">The December 13 archive covers 194 ranked v61 matches. Each seed was played twice, once per side. The bot won 78 games when kicking off first and 28 when defending first. It drew 61 of the latter.</p>
+<figure class="diagram" style="margin-top:22px">
+<svg viewBox="0 0 750 134" class="illustration" role="img" aria-label="First kickoff yielded 78 wins, 18 draws and 1 loss. Defending first yielded 28 wins, 61 draws and 8 losses. Each side played 97 games.">
+<g fill="#91eed1"><rect x="78" y="10" width="507" height="42" rx="3"/><rect x="78" y="78" width="182" height="42" rx="3"/></g>
+<g fill="#6a8aa6"><rect x="585" y="10" width="117" height="42"/><rect x="260" y="78" width="396.5" height="42"/></g>
+<g fill="#ff967e"><rect x="702" y="10" width="6.5" height="42"/><rect x="656.5" y="78" width="52" height="42"/></g>
+<g style="text-anchor:middle"><text x="34" y="39" style="font-size:20px">1st</text><text x="34" y="107" style="font-size:20px">2nd</text>
+<text x="332" y="39" style="fill:#09291e;font:bold 22px Consolas">78</text><text x="643" y="39" style="font:bold 22px Consolas">18</text><text x="724" y="39" style="fill:#ff967e;font:bold 22px Consolas">1</text>
+<text x="169" y="107" style="fill:#09291e;font:bold 22px Consolas">28</text><text x="458" y="107" style="font:bold 22px Consolas">61</text><text x="682" y="107" style="fill:#34150e;font:bold 22px Consolas">8</text></g>
+</svg>
+<figcaption><span class="key teal">106 wins</span>   <span class="key" style="color:#92b2ce">79 draws</span>   <span class="key red">9 losses</span>  · 97 pairs with sides reversed</figcaption>
+</figure>
+<div class="grid2">
+<article><h3>Why 194 games here and 184 on the ladder?</h3><p>The results table keeps games after version changes. The ladder counts matches between active versions and keeps adding new games.</p><p>The samples cover different times and opponents. The difference between the counts cannot tell us how many matches dropped out. One ranking also cannot isolate an individual model’s contribution.</p></article>
+<article><h3>Why replay and recompute separately?</h3><p>Feeding the original commands to the referee lets us check each ball position and the final score. Asking the bot to decide again also depends on machine speed and timing.</p><p>With search cutoffs disabled, v61 reproduced both players’ full commands on 232,743 of 232,800 steps across all 194 games. <a href="#film-5-489">Step 489 of clip six</a> is one of the other 57 steps. You can recompute 7,200 steps from the six full games in the repository.</p></article>
+</div>
+<p class="fine caption">Check the <a href="../replays/results.csv">match records</a> and the <a href="../docs/results.en.md">screenshots and head-to-head results</a>. To read the code, start at <a href="../src/decision.inc">Team::act</a> and follow the branches in the <a href="../README.en.md">project guide</a>.</p>
+</section>
+</main>
+<div class="foot"><a href="#film">Back to the clips ↑</a><a href="../player.cpp">v61 source</a><a href="../docs/verification.en.md">Verification</a><a href="../README.en.md">Project home</a> Download the repository to watch offline</div>
+<script id="examples" type="application/json">
+[
+  {
+    "label": "Kickoff",
+    "title": "Why kick backward at the restart?",
+    "intro": "Watch player 0 after kickoff. The ball goes left and the player runs right, separating the teammates and opening space for the next pass.",
+    "beats": [
+      [
+        167,
+        "Run forward, kick back",
+        "Player 0 is exactly 500 units from the ball and can kick immediately. The ball goes up and left while player 0 runs forward and player 1 comes up from deep."
+      ],
+      [
+        173,
+        "Off the top wall",
+        "The ball’s center reaches y = 150, exactly one ball radius from the wall. It bounces downward while still moving back toward our goal."
+      ],
+      [
+        178,
+        "Player 1 takes over",
+        "The ball reaches (4212, 2561), about 450 units from player 1. The next pass goes straight to the bottom half, where player 0 has opened a new lane."
+      ],
+      [
+        183,
+        "One touch into space",
+        "Player 0 is about 499 units away, barely inside kicking range. A short kick gives the player space to catch up again."
+      ],
+      [
+        189,
+        "Stretch the defense",
+        "Player 0 sends the ball diagonally back up to player 1. The two defenders have been drawn to opposite sides of the pitch."
+      ],
+      [
+        198,
+        "Shoot from deep",
+        "The ball is only at x = 4048. Both defenders are far from the goal line. Player 1 shoots right with (787, 146)."
+      ],
+      [
+        209,
+        "Take the lead",
+        "The ball starts this step 504 units short of the line. It crosses during the step and turns 2–2 into 3–2."
+      ]
+    ]
+  },
+  {
+    "label": "Self-pass",
+    "title": "How do you pass to yourself?",
+    "intro": "Cooldown prevents another kick but leaves the player free to run. Player 0 banks the ball off the bottom wall and catches it one step early.",
+    "beats": [
+      [
+        813,
+        "Play the ball ahead",
+        "Player 0 kicks (273, 230). The local calculation also names player 0 as the receiver, 14 steps later at step 827."
+      ],
+      [
+        814,
+        "Adjust on the run",
+        "The bot starts adjusting the reception here. The new runs for both players account for potential collisions."
+      ],
+      [
+        823,
+        "Bank off the wall",
+        "The ball reaches the lower boundary at y = 7850 and rebounds. Player 0 is still about 948 units away."
+      ],
+      [
+        825,
+        "Five units short",
+        "Cooldown has expired, but player 0 is about 505 units from the ball. The only choice is to close the gap."
+      ],
+      [
+        826,
+        "A step early",
+        "The distance falls to about 450. Player 0 shoots diagonally with (705, −380), a step before the planned reception at 827."
+      ],
+      [
+        833,
+        "Across the line",
+        "The shot makes it 7–6. The adjusted run helps explain the timing. This one replay cannot tell us whether another run would have failed."
+      ]
+    ]
+  },
+  {
+    "label": "Wall press",
+    "title": "Who should challenge a two-player wall trap?",
+    "intro": "Both opponents pin the ball against the bottom wall. Player 0 closes from the side. Player 1 stays deep enough to meet the diagonal ball and launch a counterattack.",
+    "beats": [
+      [
+        135,
+        "Leave one back",
+        "Player 0 moves toward the opponents on the bottom wall. Player 1 stays near our goal at x ≈ 1889."
+      ],
+      [
+        153,
+        "Watch the outlet",
+        "Both opponents still shield the ball. Their player 0 taps it with (−6, 0), barely moving it."
+      ],
+      [
+        155,
+        "Both teams can kick",
+        "Our player 0 is about 430 units away and their player 1 about 447. The local bot considers a contested kick. Only the opponent kicks, diagonally up and left."
+      ],
+      [
+        162,
+        "The covering player shoots",
+        "Our player 1 is about 451 units from the ball and shoots (796, −86) from x = 2426. Both opponents are still near the bottom wall."
+      ],
+      [
+        176,
+        "A goal on the counter",
+        "The flight takes 15 steps from the kick at 162 through this step. The score is 2–1. The regular search finds the shot beyond the 12-step priority check for an open goal."
+      ]
+    ]
+  },
+  {
+    "label": "Last 31 steps",
+    "title": "One goal down. Can we afford to wait?",
+    "intro": "Down 9–10 with 31 steps left, player 0 moves before passing. Player 1’s shot crosses the line on the very last step.",
+    "beats": [
+      [
+        1169,
+        "Take a step first",
+        "The local bot chooses short kickoff routine 64. Player 0 can kick but accelerates by (19, −36) instead. The ball stays put."
+      ],
+      [
+        1170,
+        "Start with a tap",
+        "Player 0 sends a soft kick down and right. The player can kick again in six steps, leaving enough time for a pass."
+      ],
+      [
+        1176,
+        "Find the teammate",
+        "Player 0 passes diagonally to player 1, who can kick four steps later without waiting for player 0’s cooldown."
+      ],
+      [
+        1189,
+        "Eleven steps left",
+        "Player 1 kicks (261, 176) to set up a better shooting angle. The final chance comes six steps later."
+      ],
+      [
+        1195,
+        "Five steps to score",
+        "Player 1 kicks (774, −160). The ball has just five physics updates to cross the line."
+      ],
+      [
+        1199,
+        "Equalizer at the buzzer",
+        "From (11323, 3143), the ball travels 683 units horizontally and clears x = 12000 by six. The final state at step 1200 reads 10–10."
+      ]
+    ]
+  },
+  {
+    "label": "Interception",
+    "title": "How did a safe-looking pass go wrong?",
+    "intro": "Watch the defenders collide as we kick. In ten steps, our planned reception point turns into their shooting spot.",
+    "beats": [
+      [
+        316,
+        "A ten-step self-pass",
+        "Player 1 kicks (340, 145) from (4274, 5023). The local calculation gives the interception margin a positive value and predicts a reception at step 326."
+      ],
+      [
+        317,
+        "Contact changes the run",
+        "The vertical velocity of opposing player 0 jumps from 21 to 123. One acceleration cannot explain the change. The defenders collide and one bursts toward the receiving spot."
+      ],
+      [
+        325,
+        "Still in the race",
+        "Neither side can kick yet. Contact between a player and the ball will shift it away from the predicted destination."
+      ],
+      [
+        326,
+        "Eighteen units too far",
+        "Our player 1 is roughly 518 units away, beyond the limit of 500. Their player 0 is about 450 away and can shoot immediately with (−786, −148)."
+      ],
+      [
+        336,
+        "Punished on the break",
+        "The goal makes it 3–5. The collision checks in v61 missed this route."
+      ]
+    ]
+  },
+  {
+    "label": "Possession",
+    "title": "Why pass with the goal wide open?",
+    "intro": "An empty goal can still have a defender in the shooting lane. This play shows the cost of a cautious choice. It cannot tell us whether a shot would have won the game.",
+    "beats": [
+      [
+        394,
+        "An apparent open goal",
+        "At 0–0, both opponents are far from the goal line. The calculated direct-shot margin is about 66, below the priority threshold of 178. Player 1 taps the ball backward."
+      ],
+      [
+        400,
+        "Back by 714 units",
+        "The ball moves from x = 7211 to 6497. Player 1 gets another touch. The plan has kept possession for now."
+      ],
+      [
+        483,
+        "Still looking for a finish",
+        "Player 1 plays forward again and moves down to receive. The opening at step 394 has gone."
+      ],
+      [
+        489,
+        "A different decision",
+        "The recorded kick is (−284, −80). The local run chooses (−115, −192). The replay continues along the recorded path."
+      ],
+      [
+        494,
+        "Cut out",
+        "Their player 0 reaches about 466 units from the ball and kicks into our half. Our player 1 is still on cooldown."
+      ],
+      [
+        519,
+        "The cost comes later",
+        "We concede first and eventually lose 6–7. With so many decisions in between, we cannot attribute the goal solely to the choice at step 394."
+      ]
+    ]
+  }
+]
+</script>
+<script src="matches.js"></script>
+<script src="guide.js"></script>
+</body></html>

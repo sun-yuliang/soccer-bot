@@ -1,0 +1,108 @@
+{
+  "tracking": {
+    "file": "models/tracking.npz",
+    "sha256": "9fec22fc5ec694ff09747f50ed0f8b9480883dfcce92d9b7b4d541837e3db88c",
+    "packed_sha256": "b83227a95c9da867e70f1890092cad03153dafa6a3485605854ddc79f2f7c8b2",
+    "layers": [
+      "68,128",
+      "128,128",
+      "128,128",
+      "128,16"
+    ]
+  },
+  "pressing": {
+    "file": "models/pressing.npz",
+    "sha256": "6b79fba29d174224703a18614e03b474fa4fd1a7f98d5668233af6b8a7c6773b",
+    "packed_sha256": "ed76a09ff53bc041526468bc136b94045dc0a96dae4ad101e97c976e8e8ca4d2",
+    "layers": [
+      "160,128",
+      "128,128",
+      "128,128",
+      "128,64"
+    ]
+  },
+  "countdown": {
+    "file": "models/countdown.npz",
+    "sha256": "771aa7dcaf12009af03ab66bda04783a2eb20f42aec7e04e64f200beff64f33b",
+    "packed_sha256": "21f6b97c75149e80d8a6eaee62a99d86bcf27695791da9aa3986a19a92a4c915",
+    "layers": [
+      "176,128",
+      "128,128",
+      "128,128",
+      "128,64"
+    ]
+  },
+  "splitter": {
+    "file": "models/splitter.npz",
+    "sha256": "c795867113571e5928b1e635bed6a50d3c4a5c82b395505aa5d652759fd49dfd",
+    "packed_sha256": "54de4a6f4ed390b3c5225c6d06f136a3e3010afef50fd7f33041e6fec39508fb",
+    "layers": [
+      "48,80",
+      "80,80",
+      "80,80",
+      "80,34"
+    ]
+  },
+  "valuation": {
+    "file": "models/valuation.npz",
+    "sha256": "4617f98146fbd115818c057bc9f6740f7895b040c2295e9cb9e25877e11e57c3",
+    "packed_sha256": "27998229428a56c3315a47008636d3b77d7ef823cde020b760334b18f802f069",
+    "layers": [
+      "100,80",
+      "80,80",
+      "80,80",
+      "80,4"
+    ]
+  },
+  "endNet": {
+    "file": "models/endNet.npz",
+    "sha256": "dd5ad53654fde684224cc525e70e28db133c72453a9be167b89883fe481d329c",
+    "packed_sha256": "27df44685e58ea6d3b811ff837b77bd484fdc2e60f2970ac193cf8f49e11f461",
+    "layers": [
+      "208,72",
+      "72,72",
+      "72,48",
+      "48,8"
+    ]
+  },
+  "kickValue": {
+    "file": "models/kickValue.npz",
+    "sha256": "d1710df0233a6a533c5622b64be3c3539aa77034992edf3593765b07b2222e05",
+    "packed_sha256": "c50ec80bfc4aedc537b1ac8534c719c1d91cb4d7b373984227698f42dfad509e",
+    "layers": [
+      "28,32",
+      "32,24",
+      "24,16"
+    ]
+  },
+  "tempoNet": {
+    "file": "models/tempoNet.npz",
+    "sha256": "18e6e95b3c4a80a8abe9f88c777f9512baba1b8a862ed015b57633b238c27453",
+    "packed_sha256": "ed171b5163062ef08129c013b12a16a755f847e9de30afce869a2e210ae10742",
+    "layers": [
+      "88,48",
+      "48,48",
+      "48,8"
+    ]
+  },
+  "sprintNet": {
+    "file": "models/sprintNet.npz",
+    "sha256": "f0c05a45abf8534efc81dcccb1ab19e737ef8d0d1e06a4f4b35528566502effb",
+    "packed_sha256": "6745b6e8cdea410d101e431836ddad4fbfbe9c1b8fa806be61cd52f41c2e294c",
+    "layers": [
+      "48,48",
+      "48,48",
+      "48,40"
+    ]
+  },
+  "decisionNet": {
+    "file": "models/decisionNet.npz",
+    "sha256": "c0b574e56f4ea5bbc334c9724bbcbac20c2754b37ca00e25da2e385f26ea0508",
+    "packed_sha256": "ffb62cd06a1775d3f95f84d938f98d7d47d5b81e1b28c601dd76d94967c4e050",
+    "layers": [
+      "88,32",
+      "32,32",
+      "32,8"
+    ]
+  }
+}
